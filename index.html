@@ -13,20 +13,30 @@
           display: flex; align-items: center; justify-content: center; cursor: pointer; user-select: none; }
   .kart.acik { background: #fff; }
   .kart.eslesti { background: #c8ecd9; cursor: default; }
+    .kart.kelime { font-size: 16px; font-weight: bold; color: #2a6f5b; }
   #mesaj { font-size: 22px; margin-top: 15px; color: #2a6f5b; }
   button { margin-top: 20px; padding: 10px 20px; font-size: 16px; background: #2a6f5b;
            color: #fff; border: none; border-radius: 8px; cursor: pointer; }
 </style>
 </head>
 <body>
-<h1>Hafıza Oyunu</h1>
+<h1>Değerler Hafıza Oyunu</h1>
 <div class="bilgi">Hamle: <span id="hamle">0</span> | Eşleşen: <span id="eslesen">0</span>/8</div>
 <div class="tahta" id="tahta"></div>
 <div id="mesaj"></div>
 <button onclick="oyunuBaslat()">Yeniden Başla</button>
 
 <script>
-const simgeler = ["🤝","❤️","🌱","📚","⭐","🕊️","🎁","🌞"];
+const ciftler = [
+  ["Paylaşmak", "🤝"],
+  ["Sevgi", "❤️"],
+  ["Sabır", "⏳"],
+  ["Yardımlaşma", "🙌"],
+  ["Doğa sevgisi", "🌱"],
+  ["Bilgi", "📚"],
+  ["Barış", "🕊️"],
+  ["Cömertlik", "🎁"]
+];
 let acikKartlar = [];
 let hamle = 0;
 let eslesen = 0;
@@ -47,10 +57,17 @@ function oyunuBaslat() {
   document.getElementById("hamle").textContent = 0;
   document.getElementById("eslesen").textContent = 0;
   document.getElementById("mesaj").textContent = "";
-  karistir([...simgeler, ...simgeler]).forEach(simge => {
+   const kartlar = [];
+  ciftler.forEach((cift, i) => {
+    kartlar.push({ yazi: cift[0], no: i, kelime: true });
+    kartlar.push({ yazi: cift[1], no: i, kelime: false });
+  });
+  karistir(kartlar).forEach(k => {
     const kart = document.createElement("div");
     kart.className = "kart";
-    kart.dataset.simge = simge;
+    if (k.kelime) kart.classList.add("kelime");
+    kart.dataset.yazi = k.yazi;
+    kart.dataset.no = k.no;
     kart.onclick = () => kartaTikla(kart);
     tahta.appendChild(kart);
   });
@@ -59,7 +76,7 @@ function oyunuBaslat() {
 function kartaTikla(kart) {
   if (kilit || kart.classList.contains("acik")) return;
   kart.classList.add("acik");
-  kart.textContent = kart.dataset.simge;
+  kart.textContent = kart.dataset.yazi;
   acikKartlar.push(kart);
   if (acikKartlar.length === 2) {
     hamle++;
@@ -70,13 +87,13 @@ function kartaTikla(kart) {
 
 function kontrolEt() {
   const [k1, k2] = acikKartlar;
-  if (k1.dataset.simge === k2.dataset.simge) {
+  if (k1.dataset.no === k2.dataset.no) {
     k1.classList.add("eslesti");
     k2.classList.add("eslesti");
     acikKartlar = [];
     eslesen++;
     document.getElementById("eslesen").textContent = eslesen;
-    if (eslesen === simgeler.length) {
+    if (eslesen === ciftler.length) {
       document.getElementById("mesaj").textContent = "🎉 Tebrikler! " + hamle + " hamlede bitirdin!";
     }
   } else {
@@ -96,3 +113,4 @@ oyunuBaslat();
 </script>
 </body>
 </html>
+
